@@ -1,0 +1,503 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>Nabs.io approval centre</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #000000;
+    --surface: #17171a;
+    --surface-2: #212125;
+    --line: rgba(196, 200, 210, 0.18);
+    --line-strong: rgba(196, 200, 210, 0.42);
+    --text: #f6f6f7;
+    --muted: #a4a8b1;
+    --silver: #cfd2d9;
+    --alert: #ff9b9b;
+    --serif: "Instrument Serif", Georgia, "Times New Roman", serif;
+    --sans: "Geist", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    box-sizing: border-box;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  *, *::before, *::after { box-sizing: inherit; }
+  html { color-scheme: dark; scroll-padding-top: env(safe-area-inset-top, 0px); }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 16px;
+    line-height: 1.5;
+    -webkit-text-size-adjust: 100%;
+  }
+  [hidden] { display: none !important; }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 0 18px 64px; }
+
+  header.top {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 22px 0 18px;
+    border-bottom: 1px solid var(--line);
+  }
+  .brand { font-family: var(--serif); font-size: 30px; line-height: 1; letter-spacing: 0.2px; }
+  .brand small { display: block; font-family: var(--sans); font-size: 13px; color: var(--muted); margin-top: 6px; letter-spacing: 0; }
+  .who { text-align: right; font-size: 13px; color: var(--muted); max-width: 55%; overflow-wrap: anywhere; }
+  .who button { margin-top: 6px; }
+
+  h1 { font-family: var(--serif); font-weight: 400; font-size: 38px; line-height: 1.08; margin: 40px 0 10px; }
+  p.lead { color: var(--muted); margin: 0 0 26px; max-width: 46ch; }
+
+  label { display: block; font-size: 14px; color: var(--silver); margin: 18px 0 6px; }
+  input[type=email], input[type=password], input[type=text], textarea {
+    width: 100%;
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 13px 14px;
+    font: inherit;
+  }
+  textarea { min-height: 170px; resize: vertical; line-height: 1.55; }
+  textarea[readonly] { color: var(--silver); background: transparent; }
+  input:focus-visible, textarea:focus-visible, button:focus-visible, summary:focus-visible {
+    outline: 2px solid var(--silver); outline-offset: 2px;
+  }
+
+  button {
+    font: inherit; cursor: pointer; border-radius: 6px; padding: 12px 18px; min-height: 46px;
+    border: 1px solid var(--line-strong); background: transparent; color: var(--text);
+  }
+  button:disabled { opacity: 0.5; cursor: default; }
+  button.primary { background: var(--text); color: #000; border-color: var(--text); font-weight: 600; }
+  button.link { border: 0; background: none; padding: 4px 0; min-height: 0; color: var(--muted); font-size: 13px; text-decoration: underline; text-underline-offset: 3px; }
+  button.confirming { background: var(--silver); color: #000; border-color: var(--silver); font-weight: 600; }
+
+  .notice {
+    margin: 18px 0 0; padding: 12px 14px; border: 1px solid var(--line); border-radius: 6px;
+    color: var(--silver); font-size: 14px; background: var(--surface);
+  }
+  .msg { min-height: 22px; margin: 14px 0 0; font-size: 14px; color: var(--silver); }
+  .msg.err { color: var(--alert); }
+
+  .tabs {
+    display: flex; gap: 8px; overflow-x: auto; padding: 18px 0 6px; margin: 0 -18px;
+    padding-left: 18px; padding-right: 18px; scrollbar-width: none;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab {
+    flex: 0 0 auto; border: 1px solid var(--line); background: transparent; color: var(--muted);
+    padding: 9px 14px; min-height: 40px; border-radius: 999px; font-size: 14px;
+  }
+  .tab[aria-pressed="true"] { color: #000; background: var(--silver); border-color: var(--silver); font-weight: 500; }
+  .tab .n { margin-left: 6px; opacity: 0.8; }
+
+  .toolbar { display: flex; justify-content: space-between; align-items: center; margin: 14px 0 12px; color: var(--muted); font-size: 14px; }
+
+  .list { display: grid; gap: 12px; }
+  details.card { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
+  details.card[open] { border-color: var(--line-strong); }
+  details.card summary { list-style: none; cursor: pointer; padding: 16px; }
+  details.card summary::-webkit-details-marker { display: none; }
+  .row1 { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+  .from { font-weight: 600; overflow-wrap: anywhere; }
+  .when { color: var(--muted); font-size: 13px; flex: 0 0 auto; }
+  .subject { margin-top: 4px; overflow-wrap: anywhere; }
+  .meta { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 8px; font-size: 13px; }
+  .pill { border: 1px solid var(--line-strong); border-radius: 999px; padding: 2px 10px; color: var(--silver); }
+  .pill.flag { color: #000; background: var(--text); border-color: var(--text); }
+  .pill.bad { color: var(--alert); border-color: var(--alert); }
+
+  .body { padding: 0 16px 18px; border-top: 1px solid var(--line); }
+  .body h3 { font-family: var(--serif); font-weight: 400; font-size: 22px; margin: 22px 0 8px; }
+  .original {
+    white-space: pre-wrap; overflow-wrap: anywhere; max-height: 260px; overflow-y: auto;
+    background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 12px 14px;
+    color: var(--silver); font-size: 15px;
+  }
+  dl.facts { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 0; font-size: 14px; }
+  dl.facts dt { color: var(--muted); }
+  dl.facts dd { margin: 0; overflow-wrap: anywhere; }
+  .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
+  .actions .primary { grid-column: 1 / -1; }
+  .feedback { margin-top: 12px; font-size: 14px; color: var(--silver); min-height: 20px; }
+  .feedback.err { color: var(--alert); }
+
+  .empty { border: 1px dashed var(--line-strong); border-radius: 8px; padding: 34px 20px; text-align: center; color: var(--muted); }
+  .empty strong { display: block; color: var(--text); font-family: var(--serif); font-weight: 400; font-size: 24px; margin-bottom: 6px; }
+
+  @media (min-width: 560px) {
+    .actions { grid-template-columns: 2fr 1fr 1fr 1fr; }
+    .actions .primary { grid-column: auto; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <section id="fatal" hidden>
+    <h1>The page could not load</h1>
+    <p class="lead">A required library did not load. Check your internet connection and refresh the page.</p>
+  </section>
+
+  <section id="setup" hidden>
+    <header class="top"><div class="brand">Nabs.io<small>Approval centre</small></div></header>
+    <h1>Connect your database</h1>
+    <p class="lead">Paste your Supabase Project URL and Publishable key once. The publishable key is designed to be public. Never paste the secret key here.</p>
+    <form id="setupForm" autocomplete="off">
+      <label for="cfgUrl">Project URL</label>
+      <input id="cfgUrl" type="text" inputmode="url" autocapitalize="off" spellcheck="false">
+      <label for="cfgKey">Publishable key (starts with sb_publishable_)</label>
+      <input id="cfgKey" type="text" autocapitalize="off" spellcheck="false">
+      <p id="setupMsg" class="msg" role="status"></p>
+      <button class="primary" type="submit">Save connection</button>
+    </form>
+  </section>
+
+  <section id="login" hidden>
+    <header class="top"><div class="brand">Nabs.io<small>Approval centre</small></div></header>
+    <h1>Sign in</h1>
+    <p class="lead">Use the login you created in Supabase. You only see your own business’s emails.</p>
+    <form id="loginForm">
+      <label for="email">Email</label>
+      <input id="email" type="email" autocomplete="username" autocapitalize="off" required>
+      <label for="password">Password</label>
+      <input id="password" type="password" autocomplete="current-password" required>
+      <p id="loginMsg" class="msg" role="status"></p>
+      <button class="primary" type="submit" id="loginBtn">Sign in</button>
+    </form>
+    <p style="margin-top:26px"><button class="link" type="button" id="resetCfg">Change connection settings</button></p>
+  </section>
+
+  <section id="main" hidden>
+    <header class="top">
+      <div class="brand">Nabs.io<small>Approval centre</small></div>
+      <div class="who"><span id="who"></span><br><button class="link" type="button" id="signOut">Sign out</button></div>
+    </header>
+    <div class="notice">Sending is not connected yet. Approving a draft marks it as approved and keeps it ready for the sending step.</div>
+    <nav class="tabs" id="tabs" aria-label="Filter emails"></nav>
+    <div class="toolbar"><span id="count"></span><button class="link" type="button" id="refresh">Refresh</button></div>
+    <p id="listMsg" class="msg" role="status"></p>
+    <div class="list" id="list"></div>
+  </section>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  // Your Supabase project URL. The publishable key is pasted once on first open.
+  var DEFAULT_URL = "https://bsikcsyjynlwlsnhokyv.supabase.co";
+  var PUBLISHABLE_KEY = ""; // optional: paste it here instead of on the setup screen
+
+  var sb = null;
+  var emails = [];
+  var filter = "awaiting_approval";
+
+  var TABS = [
+    { id: "awaiting_approval", label: "Awaiting approval", test: function (s) { return s === "awaiting_approval"; } },
+    { id: "approved", label: "Approved", test: function (s) { return s === "approved"; } },
+    { id: "sent", label: "Sent", test: function (s) { return s === "sent" || s === "auto_sent"; } },
+    { id: "rejected", label: "Rejected", test: function (s) { return s === "rejected"; } },
+    { id: "escalated", label: "Escalated", test: function (s) { return s === "escalated"; } },
+    { id: "failed", label: "Failed", test: function (s) { return s.indexOf("failed") === 0; } },
+    { id: "all", label: "All", test: function () { return true; } }
+  ];
+
+  var STATUS_LABEL = {
+    received: "Received",
+    awaiting_approval: "Awaiting approval",
+    approved: "Approved",
+    sent: "Sent",
+    auto_sent: "Sent automatically",
+    rejected: "Rejected",
+    escalated: "Escalated",
+    failed_ai: "AI step failed",
+    failed_send: "Sending failed",
+    manual: "Handled manually"
+  };
+
+  function $(sel) { return document.querySelector(sel); }
+
+  function h(tag, attrs) {
+    var e = document.createElement(tag);
+    var a = attrs || {};
+    Object.keys(a).forEach(function (k) {
+      var v = a[k];
+      if (v === false || v == null) return;
+      if (k === "class") e.className = v;
+      else if (k === "text") e.textContent = v;
+      else if (k.indexOf("on") === 0) e.addEventListener(k.slice(2), v);
+      else e.setAttribute(k, v === true ? "" : v);
+    });
+    for (var i = 2; i < arguments.length; i++) {
+      var kids = [].concat(arguments[i]);
+      for (var j = 0; j < kids.length; j++) {
+        var kid = kids[j];
+        if (kid == null || kid === false) continue;
+        e.append(kid.nodeType ? kid : document.createTextNode(String(kid)));
+      }
+    }
+    return e;
+  }
+
+  function showView(name) {
+    ["fatal", "setup", "login", "main"].forEach(function (v) { $("#" + v).hidden = (v !== name); });
+  }
+
+  function getConfig() {
+    var key = PUBLISHABLE_KEY || localStorage.getItem("nabs_pk") || "";
+    var url = localStorage.getItem("nabs_url") || DEFAULT_URL;
+    return { url: url.trim(), key: key.trim() };
+  }
+
+  function fmtDate(iso) {
+    if (!iso) return "";
+    var d = new Date(iso);
+    if (isNaN(d)) return "";
+    return d.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
+  }
+
+  function say(el, text, isErr) {
+    el.textContent = text || "";
+    el.className = el.className.replace(/\berr\b/g, "").trim() + (isErr ? " err" : "");
+  }
+
+  // ---------- Setup ----------
+  function initSetup() {
+    $("#cfgUrl").value = getConfig().url;
+    $("#setupForm").addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      var url = $("#cfgUrl").value.trim();
+      var key = $("#cfgKey").value.trim();
+      var msg = $("#setupMsg");
+      if (!/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(url)) { say(msg, "The Project URL should look like https://yourproject.supabase.co", true); return; }
+      if (key.indexOf("sb_secret_") === 0 || key.indexOf("service_role") !== -1) { say(msg, "That looks like a secret key. Do not use it here. Use the Publishable key.", true); return; }
+      if (key.indexOf("sb_publishable_") !== 0 && key.split(".").length !== 3) { say(msg, "The Publishable key should start with sb_publishable_", true); return; }
+      localStorage.setItem("nabs_url", url);
+      localStorage.setItem("nabs_pk", key);
+      start();
+    });
+    $("#resetCfg").addEventListener("click", function () {
+      localStorage.removeItem("nabs_pk");
+      showView("setup");
+    });
+  }
+
+  // ---------- Auth ----------
+  function initLogin() {
+    $("#loginForm").addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      var btn = $("#loginBtn");
+      var msg = $("#loginMsg");
+      btn.disabled = true;
+      say(msg, "Signing in…");
+      sb.auth.signInWithPassword({ email: $("#email").value.trim(), password: $("#password").value })
+        .then(function (res) {
+          btn.disabled = false;
+          if (res.error) {
+            var m = res.error.message || "Unknown error";
+            var friendly = /invalid login/i.test(m)
+              ? "Email or password is wrong. Check both and try again."
+              : "Sign-in failed: " + m + (res.error.status ? " (code " + res.error.status + ")" : "");
+            say(msg, friendly, true);
+            return;
+          }
+          $("#password").value = "";
+          say(msg, "");
+          enterApp(res.data.session);
+        })
+        .catch(function () { btn.disabled = false; say(msg, "Could not reach the server. Check your connection.", true); });
+    });
+    $("#signOut").addEventListener("click", function () {
+      sb.auth.signOut().then(function () { emails = []; showView("login"); });
+    });
+  }
+
+  function enterApp(session) {
+    $("#who").textContent = session && session.user ? session.user.email : "";
+    showView("main");
+    loadEmails();
+  }
+
+  // ---------- Data ----------
+  var COLS = "id,sender_name,sender_email,subject,body_text,received_at,category,intent,confidence,needs_human,draft_reply,status,error_message,created_at";
+
+  function loadEmails() {
+    var msg = $("#listMsg");
+    say(msg, "Loading…");
+    return sb.from("emails").select(COLS).order("created_at", { ascending: false }).limit(100)
+      .then(function (res) {
+        if (res.error) { say(msg, "Could not load emails: " + res.error.message, true); return; }
+        emails = res.data || [];
+        say(msg, "");
+        render();
+      })
+      .catch(function () { say(msg, "Could not reach the server. Check your connection.", true); });
+  }
+
+  function updateEmail(item, fields) {
+    return sb.from("emails").update(fields).eq("id", item.id).eq("status", "awaiting_approval").select("id");
+  }
+
+  // ---------- Rendering ----------
+  function render() {
+    var tabsEl = $("#tabs");
+    tabsEl.textContent = "";
+    TABS.forEach(function (t) {
+      var n = emails.filter(function (e) { return t.test(e.status || ""); }).length;
+      tabsEl.append(h("button", {
+        class: "tab", type: "button", "aria-pressed": String(filter === t.id),
+        onclick: function () { filter = t.id; render(); }
+      }, t.label, h("span", { class: "n", text: String(n) })));
+    });
+
+    var tab = TABS.filter(function (t) { return t.id === filter; })[0];
+    var shown = emails.filter(function (e) { return tab.test(e.status || ""); });
+    $("#count").textContent = shown.length + (shown.length === 1 ? " email" : " emails");
+
+    var list = $("#list");
+    list.textContent = "";
+    if (!shown.length) {
+      var title = filter === "awaiting_approval" ? "Nothing is waiting for you" : "Nothing here yet";
+      var text = filter === "awaiting_approval"
+        ? "New drafts appear here after the email scenario processes an incoming message."
+        : "Emails with this status will appear here.";
+      list.append(h("div", { class: "empty" }, h("strong", { text: title }), text));
+      return;
+    }
+    shown.forEach(function (e) { list.append(card(e)); });
+  }
+
+  function pill(text, cls) { return h("span", { class: "pill" + (cls ? " " + cls : ""), text: text }); }
+
+  function card(e) {
+    var editable = e.status === "awaiting_approval";
+    var who = e.sender_name || e.sender_email || "Unknown sender";
+    var conf = (typeof e.confidence === "number") ? Math.round(e.confidence * 100) + "% sure" : null;
+
+    var meta = h("div", { class: "meta" },
+      pill(STATUS_LABEL[e.status] || e.status || "Unknown", (e.status || "").indexOf("failed") === 0 ? "bad" : ""),
+      e.category ? pill(e.category.replace(/_/g, " ")) : null,
+      e.needs_human ? pill("Needs your review", "flag") : null
+    );
+
+    var summary = h("summary", null,
+      h("div", { class: "row1" },
+        h("span", { class: "from", text: who }),
+        h("span", { class: "when", text: fmtDate(e.received_at || e.created_at) })),
+      h("div", { class: "subject", text: e.subject || "(no subject)" }),
+      meta
+    );
+
+    var draft = h("textarea", { "aria-label": "Draft reply", readonly: !editable });
+    draft.value = e.draft_reply || "";
+
+    var feedback = h("div", { class: "feedback", role: "status" });
+
+    var body = h("div", { class: "body" },
+      h("h3", { text: "Original message" }),
+      h("div", { class: "original", text: e.body_text || "(empty message)" }),
+      h("h3", { text: "What the AI understood" }),
+      h("dl", { class: "facts" },
+        h("dt", { text: "From" }), h("dd", { text: e.sender_email || "Unknown" }),
+        h("dt", { text: "Intent" }), h("dd", { text: e.intent || "Not available" }),
+        h("dt", { text: "Confidence" }), h("dd", { text: conf || "Not available" })
+      ),
+      e.error_message ? h("p", { class: "feedback err", text: "Error: " + e.error_message }) : null,
+      h("h3", { text: editable ? "Draft reply (you can edit it)" : "Draft reply" }),
+      draft
+    );
+
+    if (editable) {
+      var btnApprove = h("button", { class: "primary", type: "button", text: "Approve draft" });
+      var btnSave = h("button", { type: "button", text: "Save edit" });
+      var btnEsc = h("button", { type: "button", text: "Escalate" });
+      var btnRej = h("button", { type: "button", text: "Reject" });
+      var all = [btnApprove, btnSave, btnEsc, btnRej];
+
+      function busy(on) { all.forEach(function (b) { b.disabled = on; }); }
+
+      function run(fields, okText) {
+        busy(true);
+        say(feedback, "Saving…");
+        updateEmail(e, fields).then(function (res) {
+          busy(false);
+          if (res.error) { say(feedback, "Could not save: " + res.error.message, true); return; }
+          if (!res.data || !res.data.length) {
+            say(feedback, "This email was already handled or you no longer have access. Refresh the list.", true);
+            return;
+          }
+          say(feedback, okText);
+          if (fields.status) { return loadEmails(); }
+          e.draft_reply = fields.draft_reply;
+        }).catch(function () { busy(false); say(feedback, "Could not reach the server. Try again.", true); });
+      }
+
+      function confirmTwice(btn, label, action) {
+        var armed = false, timer = null;
+        btn.addEventListener("click", function () {
+          if (!armed) {
+            armed = true;
+            btn.textContent = "Tap again to confirm";
+            btn.classList.add("confirming");
+            timer = setTimeout(function () { armed = false; btn.textContent = label; btn.classList.remove("confirming"); }, 4000);
+            return;
+          }
+          clearTimeout(timer);
+          armed = false;
+          btn.textContent = label;
+          btn.classList.remove("confirming");
+          action();
+        });
+      }
+
+      confirmTwice(btnApprove, "Approve draft", function () {
+        if (!draft.value.trim()) { say(feedback, "The draft is empty. Write a reply before approving.", true); return; }
+        run({ draft_reply: draft.value, status: "approved" }, "Approved.");
+      });
+      confirmTwice(btnRej, "Reject", function () { run({ status: "rejected" }, "Rejected."); });
+      btnEsc.addEventListener("click", function () { run({ status: "escalated" }, "Escalated."); });
+      btnSave.addEventListener("click", function () { run({ draft_reply: draft.value }, "Edit saved."); });
+
+      body.append(h("div", { class: "actions" }, btnApprove, btnSave, btnEsc, btnRej), feedback);
+    }
+
+    return h("details", { class: "card" }, summary, body);
+  }
+
+  // ---------- Start ----------
+  function start() {
+    if (typeof window.supabase === "undefined") { showView("fatal"); return; }
+    var cfg = getConfig();
+    if (!cfg.key) { showView("setup"); return; }
+
+    sb = window.supabase.createClient(cfg.url, cfg.key);
+    sb.auth.onAuthStateChange(function (event) {
+      if (event === "SIGNED_OUT") { emails = []; showView("login"); }
+    });
+    sb.auth.getSession().then(function (res) {
+      var session = res.data && res.data.session;
+      if (session) enterApp(session); else showView("login");
+    }).catch(function () { showView("login"); });
+  }
+
+  document.addEventListener("DOMContentLoaded", function () {
+    initSetup();
+    if (typeof window.supabase !== "undefined") {
+      initLogin();
+      $("#refresh").addEventListener("click", loadEmails);
+    }
+    start();
+  });
+})();
+</script>
+</body>
+</html>
