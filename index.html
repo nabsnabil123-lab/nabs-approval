@@ -55,6 +55,8 @@
   label { display: block; font-size: 14px; color: var(--silver); margin: 18px 0 6px; }
   input[type=email], input[type=password], input[type=text], textarea {
     width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
     background: var(--surface);
     color: var(--text);
     border: 1px solid var(--line);
@@ -179,7 +181,7 @@
       <div class="brand">Nabs.io<small>Approval centre</small></div>
       <div class="who"><span id="who"></span><br><button class="link" type="button" id="signOut">Sign out</button></div>
     </header>
-    <div class="notice">Sending is not connected yet. Approving a draft marks it as approved and keeps it ready for the sending step.</div>
+    <div class="notice">Approving a draft marks it as approved. It is sent when the sending step runs.</div>
     <nav class="tabs" id="tabs" aria-label="Filter emails"></nav>
     <div class="toolbar"><span id="count"></span><button class="link" type="button" id="refresh">Refresh</button></div>
     <p id="listMsg" class="msg" role="status"></p>
